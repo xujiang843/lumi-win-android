@@ -11,7 +11,7 @@ use crate::error::{Result, TaskError};
 use crate::event::{self, Event};
 use crate::http::{self, Client, ClientOptions, Request, Response};
 use crate::matching;
-use crate::util::{get_str, py_str, rand_f64};
+use crate::util::{get_bool, get_str, py_str, rand_f64};
 use crate::{cipher, cookies, net, pause, stop, telemetry};
 use once_cell::sync::Lazy;
 use parking_lot::Mutex;

@@ -115,7 +115,9 @@ fn answers_from_the_bank_are_submitted() {
     let work_pages = m.to("/mooc-ans/api/work");
     assert!(!work_pages.is_empty(), "{log}");
     assert!(
-        work_pages.iter().all(|r| r.q("jobid") == "work-555" && r.q("originJobId") == "work-555"),
+        work_pages
+            .iter()
+            .all(|r| r.q("jobid") == "work-555" && r.q("originJobId") == "work-555"),
         "a job card's work page must carry jobid/originJobId"
     );
     let sub = m.to("/work/addStudentWorkNew");
@@ -373,7 +375,11 @@ fn work_card_without_job_does_not_send_jobid() {
         if r.path == "/adapter" {
             let q: serde_json::Value = serde_json::from_str(&r.body).unwrap_or_default();
             let title = q["question"].as_str().unwrap_or("");
-            let best = if title.contains("一加一") { json!(["2"]) } else { json!(["对"]) };
+            let best = if title.contains("一加一") {
+                json!(["2"])
+            } else {
+                json!(["对"])
+            };
             return Some((200, JSON, json!({"answer": {"bestAnswer": best}}).to_string()));
         }
         None
@@ -384,7 +390,9 @@ fn work_card_without_job_does_not_send_jobid() {
     let pages = m.to("/mooc-ans/api/work");
     assert!(!pages.is_empty(), "{log}");
     assert!(
-        pages.iter().all(|r| !r.query.contains_key("jobid") && !r.query.contains_key("originJobId")),
+        pages
+            .iter()
+            .all(|r| !r.query.contains_key("jobid") && !r.query.contains_key("originJobId")),
         "a card without job must not carry jobid: 超星 returns 403 for it"
     );
     assert_eq!(m.to("/work/addStudentWorkNew").len(), 1, "{log}");
