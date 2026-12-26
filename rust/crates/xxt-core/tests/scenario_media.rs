@@ -231,5 +231,5 @@ fn video_not_watched_when_auto_video_is_off() {
         out.manual()
     );
     assert_eq!(m.to("/work/addStudentWorkNew").len(), 1, "{log}");
-    assert!(out.has("章节检测已提交并批阅"), "{log}");
+    assert!(out.has("章节检测全部正确（成绩 100 分），通过！"), "{log}");
 }
