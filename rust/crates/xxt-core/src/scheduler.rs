@@ -6,7 +6,7 @@
 //! try. Captchas that cannot be passed cool down, log in again and restart the chapter (3 per
 //! run). Chapters 超星 has not opened yet wait until the earlier ones of their course are done.
 //! 本分支不看视频：视频 / 音频任务点在 `process_chapter` 里直接丢弃（`keep_job`），不播放、
-//! 不计失败、不提醒手动完成。直播按 `auto_live` 决定，一次一个（MEDIA_LOCK）除非 `parallel_media`。
+//! 不计失败、不提醒手动完成。直播按 `auto_live` 决定，一次一个（MEDIA_LOCK）。
 
 use crate::chaoxing::{Chaoxing, StudyResult};
 use crate::decode::Obj;
@@ -44,7 +44,6 @@ pub const LIVE_CONFIRM_WAITS: [f64; 3] = [0.0, 5.0, 10.0];
 pub struct RunSettings {
     pub auto_documents: bool,
     pub auto_live: bool,
-    pub parallel_media: bool,
     pub jobs: usize,
     /// "retry" | "ask" | "continue"
     pub notopen_action: String,
@@ -57,7 +56,6 @@ impl Default for RunSettings {
         RunSettings {
             auto_documents: true,
             auto_live: true,
-            parallel_media: false,
             jobs: 4,
             notopen_action: "retry".into(),
             retry_interval: 5.0,
@@ -89,9 +87,9 @@ fn is_media(job: &Obj) -> bool {
     matches!(get_str(job, "type").as_str(), "video" | "live")
 }
 
-/// One task point. Media wait for their turn unless `parallel_media`.
+/// One task point. Live streams wait for their turn.
 pub fn process_job(cx: &Chaoxing, s: &RunSettings, course: &Obj, job: &mut Obj, info: &Obj, point: &Obj) -> Result<StudyResult> {
-    if is_media(job) && !s.parallel_media && automated(job, s) {
+    if is_media(job) && automated(job, s) {
         let _g = MEDIA_LOCK.lock();
         return process_job_inner(cx, s, course, job, info, point);
     }
@@ -313,9 +311,7 @@ pub fn process_chapter(cx: &Chaoxing, s: &RunSettings, course: &Obj, point: &mut
         }
         info!("章节：{} 显示已完成，但还有 {} 个作业没有提交", title, jobs.len());
     }
-    if !s.parallel_media {
-        jobs.sort_by_key(is_media);
-    }
+    jobs.sort_by_key(is_media);
     let mut results = Vec::new();
     let mut failures: Vec<String> = Vec::new();
     for job in jobs.iter_mut() {

@@ -77,7 +77,6 @@ impl Common {
             settings: RunSettings {
                 auto_documents: b("auto_documents", true),
                 auto_live: b("auto_live", true),
-                parallel_media: b("parallel_media", false),
                 jobs: g("jobs", "4").trim().parse::<usize>().unwrap_or(4).max(1),
                 notopen_action: notopen,
                 retry_interval: g("retry_interval", "5").trim().parse().unwrap_or(5.0),
@@ -248,7 +247,6 @@ fn run_inner(ini: &Ini, notifier: &mut Option<Notifier>) -> std::result::Result<
     if let Some(line) = crate::rules::describe() {
         info!("{}", line);
     }
-    telemetry::gauge("cfg.parallel_media", if common.settings.parallel_media { 1.0 } else { 0.0 });
     info!("本分支不看视频：视频和音频任务点直接跳过，只完成章节检测等已开启的任务");
 
     if !common.use_cookies && (common.username.is_empty() || common.password.is_empty()) {
@@ -488,7 +486,6 @@ note = left alone
         );
         assert!(!c.settings.auto_documents && !c.homework_submit && !c.telemetry);
         assert!(c.settings.auto_live, "not in the file: default on");
-        assert!(!c.settings.parallel_media);
         let v = crate::schema::read_values(&ini);
         assert_eq!(v["tiku.provider"], "AI");
         assert_eq!(v["tiku.model"], "deepseek-chat");
@@ -608,7 +605,7 @@ password = 123
         assert_eq!(c.settings.jobs, 1);
         assert_eq!(c.settings.notopen_action, "retry");
         assert_eq!(c.course_list, vec!["1", "2"]);
-        assert!(c.auto_homework && c.settings.auto_documents && !c.settings.parallel_media);
+        assert!(c.auto_homework && c.settings.auto_documents);
         assert_eq!(c.settings.retry_interval, 5.0);
     }
 }
