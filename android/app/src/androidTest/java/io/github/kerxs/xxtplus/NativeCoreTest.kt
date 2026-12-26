@@ -81,7 +81,7 @@ class NativeCoreTest {
         val values = JSONObject(mapOf("tiku.provider" to "AI", "tiku.key" to "sk-phone-secret", "common.password" to "pw-phone")).toString()
         val url = JSONObject(TaskBridge.feedback(app, values, "视频不动", true)).getString("url")
         val body = java.net.URLDecoder.decode(url.substringAfter("body="), "UTF-8")
-        assertTrue(url, url.startsWith("https://github.com/Kerxs/Lumi/issues/new?title="))
+        assertTrue(url, url.startsWith("https://github.com/xujiang843/lumi-win-android/issues/new?title="))
         assertTrue(body, body.contains("视频不动") && body.contains("答题方式：AI 大模型") && body.contains("Version "))
         assertTrue(body, !body.contains("sk-phone-secret") && !body.contains("pw-phone"))
     }

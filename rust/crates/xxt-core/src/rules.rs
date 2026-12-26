@@ -23,7 +23,7 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
-pub const REPO: &str = "Kerxs/Lumi";
+pub const REPO: &str = "xujiang843/lumi-win-android";
 pub const PUBLIC_KEY: &str = "d99f076dac5857da0b606022cd4462e7125412641b8bec6abf726b24b8f2d826";
 pub const FORMAT: i64 = 1;
 pub const MANIFEST: &str = "rules-manifest.json";

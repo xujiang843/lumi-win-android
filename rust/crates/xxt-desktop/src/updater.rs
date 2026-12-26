@@ -11,7 +11,7 @@ use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
-pub const REPO: &str = "Kerxs/Lumi";
+pub const REPO: &str = "xujiang843/lumi-win-android";
 const TIMEOUT: u64 = 15;
 
 pub fn parse_version(text: &str) -> Vec<u64> {
@@ -336,16 +336,16 @@ mod tests {
     /// Refused before any download.
     #[test]
     fn untrusted_or_unchecked_downloads_are_refused() {
-        let url = "https://github.com/Kerxs/Lumi/releases/download/v1.0.0/Lumi-Setup-1.0.0.exe";
+        let url = "https://github.com/xujiang843/lumi-win-android/releases/download/v1.0.0/Lumi-Setup-1.0.0.exe";
         let sha = format!("sha256:{}", "ab".repeat(32));
         assert_eq!(download_allowed(url, "Lumi-Setup-1.0.0.exe", &sha).unwrap(), "ab".repeat(32));
         let bad = |u: &str, n: &str, d: &str| download_allowed(u, n, d).is_err();
         assert!(bad(
-            "https://evil.example/Kerxs/Lumi/releases/download/a/Setup.exe",
+            "https://evil.example/xujiang843/lumi-win-android/releases/download/a/Setup.exe",
             "Setup.exe",
             &sha
         ));
-        assert!(bad("http://github.com/Kerxs/Lumi/releases/download/a/Setup.exe", "Setup.exe", &sha));
+        assert!(bad("http://github.com/xujiang843/lumi-win-android/releases/download/a/Setup.exe", "Setup.exe", &sha));
         assert!(bad(url, "..\\Lumi-Setup.exe", &sha), "a file name with folders");
         assert!(bad(url, "sub/Lumi-Setup.exe", &sha));
         assert!(bad(url, "Lumi-Windows-1.0.0.zip", &sha), "not the setup program");
@@ -394,8 +394,8 @@ mod tests {
         assert_eq!(parse_version("x"), vec![0]);
         let r = json!({"assets": [{"name": "Lumi-Windows-1.0.1.zip"}, {"name": "Lumi-Setup-1.0.1.exe"}]});
         assert_eq!(pick_asset(&r).unwrap()["name"], "Lumi-Setup-1.0.1.exe");
-        assert!(trusted_download("https://github.com/Kerxs/Lumi/releases/download/v1.0.1/a.exe"));
-        assert!(!trusted_download("https://example.com/Kerxs/Lumi/releases/download/a.exe"));
+        assert!(trusted_download("https://github.com/xujiang843/lumi-win-android/releases/download/v1.0.1/a.exe"));
+        assert!(!trusted_download("https://example.com/xujiang843/lumi-win-android/releases/download/a.exe"));
     }
 
     /// Old installs update themselves with the same rule (a setup exe among the assets) but only
@@ -418,7 +418,7 @@ mod tests {
         // an old install's trust rule, with its repository
         let old_prefix = "https://github.com/Kerxs/XueXiTong-Plus/releases/download/";
         assert!(format!("{old_prefix}v1.3.8/Lumi-Setup-1.0.0.exe").starts_with(old_prefix));
-        assert_eq!(REPO, "Kerxs/Lumi");
+        assert_eq!(REPO, "xujiang843/lumi-win-android");
         assert!(
             !is_newer("v1.0.0", APP_VERSION),
             "the new repository's first release is this version or older"

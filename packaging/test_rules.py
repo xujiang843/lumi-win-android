@@ -86,7 +86,7 @@ class ToolTest(unittest.TestCase):
 
     def test_new_channel_continues_the_old_seq(self):
         """The apps remember the last seq: a new channel's first manifest must not be lower."""
-        self.assertEqual(rules.REPO, "Kerxs/Lumi")
+        self.assertEqual(rules.REPO, "xujiang843/lumi-win-android")
         old = {"format": 1, "seq": 7, "revoked": [2], "packages": [{"id": 3}, {"id": 5}]}
         fresh = rules.carried_over(old)
         self.assertEqual((fresh["seq"], fresh["packages"], fresh["revoked"]), (7, [], [2, 3, 5]))

@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-pub const REPO: &str = "Kerxs/Lumi";
+pub const REPO: &str = "xujiang843/lumi-win-android";
 pub const TELEMETRY_URL: &str = "https://113.44.140.180:8443/v1/report";
 pub const TELEMETRY_CERT: &str = "-----BEGIN CERTIFICATE-----
 MIIBnjCCAUSgAwIBAgIUPxCkBNlopGqCPazLUhRi1s1vQ5AwCgYIKoZIzj0EAwIw

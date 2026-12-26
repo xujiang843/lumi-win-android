@@ -24,7 +24,7 @@ import java.security.MessageDigest
  * handed to the system installer (which asks the user to confirm).
  */
 object Updater {
-    const val REPO = "Kerxs/Lumi"
+    const val REPO = "xujiang843/lumi-win-android"
 
     data class Release(val version: String, val notes: String, val url: String, val name: String,
                        val size: Long, val digest: String, val page: String)
