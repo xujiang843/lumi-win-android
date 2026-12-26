@@ -1,0 +1,134 @@
+<p align="center">
+  <img src="assets/lumi.png" width="112" alt="Lumi 课光 图标">
+</p>
+
+<h1 align="center">Lumi 课光</h1>
+
+<p align="center">
+  <b>网课，交给它。</b><br>
+  自动化客户端，Windows 和 Android：视频、章节检测、课件、直播、作业，自动完成。开源、免费、无广告。
+</p>
+
+<p align="center">
+  <a href="https://github.com/Kerxs/Lumi/releases/latest"><img src="https://img.shields.io/github/v/release/Kerxs/Lumi?label=release&color=f97316" alt="最新版本"></a>
+  <a href="https://github.com/Kerxs/Lumi/releases"><img src="https://img.shields.io/github/downloads/Kerxs/Lumi/total?label=downloads&color=22c55e&logo=github" alt="下载量"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-f97316" alt="GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20Android%207%2B-2563eb" alt="Windows · Android">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Kerxs/Lumi/releases/latest"><b>下载</b></a> ·
+  <a href="https://kerxs.github.io/Lumi/">网站</a> ·
+  <a href="https://kerxs.github.io/Lumi/media/intro.mp4">介绍视频</a> ·
+  <a href="https://kerxs.github.io/Lumi/media/tutorial.mp4">电脑教程</a> ·
+  <a href="https://kerxs.github.io/Lumi/media/tutorial-phone.mp4">手机教程</a> ·
+  <a href="https://github.com/Kerxs/Lumi/releases">更新说明</a> ·
+  <a href="PRIVACY.md">隐私说明</a>
+</p>
+
+### Lumi 课光
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>选好课程，点开始</b><br>视频看到最后一秒，章节检测、课件、直播和作业自动完成；需要你自己做的会单独提醒。</td>
+    <td width="33%" valign="top"><b>电脑和手机</b><br>Windows 和 Android 用同一套任务核心，验证码用同一个模型识别；手机也能用局域网里的模型。</td>
+    <td width="33%" valign="top"><b>小巧、开源</b><br>安装程序 12.5 MB，手机 APK 14.3 MB。开源、免费、无广告，账号只保存在你的设备上。</td>
+  </tr>
+</table>
+
+## 功能
+
+| | |
+| --- | --- |
+| **自动完成** | 视频和音频（可在“设置 → 自动完成”关闭，不想看视频时只做章节检测）、章节检测、课件和文档、直播、作业。阅读、问卷、讨论等会提醒你自己完成。 |
+| **答题来源** | 题库（言溪、LIKE 知识库、GO 题、TikuAdapter）、AI 大模型，或先题库后 AI。AI 支持 DeepSeek、通义千问、Kimi、智谱等云端服务（可加备用服务商）和本机模型（llama.cpp、Ollama、LM Studio；手机可以用局域网里的）；题目里的图片也能识别。 |
+| **答得更准** | AI 答题有三种模式：经济（一次问 10 道题、只要答案，最省钱）/ 均衡（默认，每题先写一句依据再答）/ 质量（每题写清依据并复核，最准）。还可以打开多 AI 审题：两个服务商分别作答，一致才采用，不一致由第三个裁决。查到答案的题不够多时只保存、提醒你补完，不会靠猜提交。 |
+| **看得见** | 运行面板显示课程、章节、每个任务的进度和日志；可视化面板显示正在看的视频和正在答的题，多个视频可以切换或平铺。 |
+| **不容易卡住** | 断网等网络恢复再继续；章节出错自动重试；任务进程意外退出自动重新开始；可以暂停和继续。同一个章节检测反复因同样的原因失败时提醒你手动完成，不拖住其他章节。 |
+| **验证码** | 自动识别，电脑和手机用同一个模型；过不去时提醒你手动播放那个视频。 |
+| **保护进度** | 视频默认一次只看一个，避免超星判定异常、清掉已看的进度（设置里可以改成同时看多个）。 |
+| **自动热更新** | 小的修复和超星接口的变化会在后台自动下载，下次运行生效，不用重装；左上角图标显示下载进度，下载完告诉你更新了什么。只接受开发者签名的更新，出问题自动退回（设置里可以关闭）。 |
+| **后台运行** | 关闭窗口后留在系统托盘继续运行；任务结束或出错时可以推送到手机。 |
+| **手机版** | 用系统通知提醒，带后台保活的权限引导；遇到问题可以在设置里一键分享运行日志。 |
+| **反馈问题** | 在设置里写下遇到的问题，自动附上版本、系统和答题设置，还可以附上最近一次运行的错误，打开 GitHub 反馈页面由你确认提交；不含账号、密码和 Key。 |
+| **数据在本机** | 账号、密码、Key 加密保存在本机；匿名统计只有数字，可以关闭，见 [隐私说明](PRIVACY.md)。 |
+
+> 自动化不能保证 100% 成功：视频可能遇到验证码或平台限制，章节检测和作业可能答错。
+
+## 下载
+
+| 系统 | 下载 | 说明 |
+| --- | --- | --- |
+| Windows 10 / 11 | [安装程序](https://github.com/Kerxs/Lumi/releases/latest)（`Lumi-Setup-*.exe`） | 按当前用户安装，不需要管理员权限；可以在应用内更新 |
+| Android 7.0 及以上 | [APK](https://github.com/Kerxs/Lumi/releases/latest)（`Lumi-Android-*.apk`） | 正式版。需要允许“安装未知应用”；纯血鸿蒙不能安装 |
+
+视频预览需要 Microsoft Edge WebView2 运行时：Windows 11 自带，缺少时安装程序会从微软官网下载安装。
+
+## 快速开始
+
+不想看文字，可以看视频教程：[电脑版](https://kerxs.github.io/Lumi/media/tutorial.mp4)（约 1 分半，从安装开始）、[手机版](https://kerxs.github.io/Lumi/media/tutorial-phone.mp4)（约 1 分钟）。
+
+1. **安装并打开**。第一次打开有四步引导：欢迎与声明 → 账号 → 答题来源 → 开始使用（手机最后一步是权限设置）。免责声明需要照着完整输入一遍。
+2. **选课程**。在运行面板点“识别课程”，勾选要刷的课；不选就全部运行。
+3. **开始运行**。左边看进度和日志，右边看当前视频和答题。可以暂停、继续、停止。
+4. **按需调整**。设置里左边选分类、右边改，改完自动保存。答题来源、自动完成的范围、通知推送都在这里。
+
+答题来源怎么配：
+
+- **题库**：选一个题库，填它的 TOKEN 或服务地址。
+- **云端 AI**：选服务商，填 API Key，模型列表会自动获取；可以再加几个备用服务商，首选不可用时自动换。
+- **答题模式**：经济（最省钱）/ 均衡（默认，每题先想一句依据再答）/ 质量（写清依据并复核，最准）；还可以打开多 AI 审题，两个服务商答案一致才采用。
+- **本机模型**（仅电脑版）：先启动模型服务，点“自动检测本机模型”。
+
+应用会自动检查新版本，下载后校验再安装，配置不受影响；小的修复通过热更新自动下载，不用重装。卸载在 Windows“设置 → 应用”里，或运行安装目录里的 `卸载Lumi.exe`。
+
+没有屏幕或在脚本里运行时可以用命令行，和窗口版共用同一份设置：
+
+```sh
+Lumi.exe --cli init        # 填写账号和密码（加密保存）
+Lumi.exe --cli courses     # 列出课程
+Lumi.exe --cli run --yes   # 开始运行，所有问题用默认回答
+```
+
+全部命令和设置项见 [docs/CLI.md](docs/CLI.md)。
+
+## 反馈问题
+
+最方便的是在应用里：**设置 → 反馈问题**，写下遇到的问题，会自动附上版本、系统、答题设置和最近一次运行的错误（可以不附），打开 GitHub 的反馈页面，你看过后再提交。
+
+也可以直接到 [Issues](https://github.com/Kerxs/Lumi/issues) 描述问题，最好附上运行日志：
+
+- **电脑**：日志在 `%APPDATA%\Lumi` 里的 `chaoxing*.log`。
+- **手机**：设置 → 数据与隐私 → 分享日志，会把最近 3 份日志打包分享。
+
+日志里账号已打码、密码和 Key 已替换成 `***`，但可能包含课程和章节名称，发出前可以看一下。
+
+## 从源码构建
+
+Windows 10 / 11 x64，PowerShell：
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\build_windows.ps1
+```
+
+需要 Rust（stable，MSVC）。生成 `dist\Lumi-Setup-<版本>.exe` 和 `dist\Lumi\`。源码在 [`rust/`](rust/)。提交前跑：
+
+```powershell
+pwsh rust\check.ps1
+```
+
+- 安卓版：见 [android/README.md](android/README.md)。
+- 开发说明：[CLAUDE.md](CLAUDE.md)；开发用的 Python 工具（验证码模型、图标、规则包）：[requirements-dev.txt](requirements-dev.txt)。
+
+## 致谢
+
+> 本仓库是基于 [Kerxs/Lumi](https://github.com/Kerxs/Lumi) 修改的个人分支（GPL-3.0）：去掉了 Linux、网站和宣传素材，新增“视频 / 音频”开关（关闭后跳过视频，只做章节检测等已开启的任务）。原项目版权归原作者所有。
+
+Lumi 课光 基于 [Samueli924/chaoxing](https://github.com/Samueli924/chaoxing) 开发：登录、任务处理和题库对接的核心逻辑来自原仓库及其[贡献者](https://github.com/Samueli924/chaoxing/graphs/contributors)，本项目用 Rust 重新实现，并增加了桌面和手机界面、预览面板、安装程序等。用到的第三方软件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 许可与免责声明
+
+- 本项目遵循 [GPL-3.0](LICENSE)：可以免费使用、修改和分发，衍生版本必须同样以 GPL-3.0 开源；**禁止作为闭源商业软件发布或销售，禁止用于盈利**。
+- 本软件与任何课程平台官方都没有关联，相关名称和商标归其权利人所有。
+- 使用自动化工具可能违反课程平台的用户协议和学校的课程或学术诚信规定，可能导致账号受限、封禁或成绩作废，后果由使用者自行承担。
+- 本代码仅用于学习讨论，他人或组织使用本代码进行的任何违法违规行为与作者无关。

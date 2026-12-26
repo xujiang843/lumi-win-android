@@ -1,0 +1,36 @@
+name: Build Windows installer
+
+# 云上构建 Windows 安装包（本地不需要装 Rust）：把仓库推到 GitHub 后自动运行（也可在 Actions
+# 页面手动点 Run workflow）；运行结束后在该次运行的 Artifacts 里下载 Lumi-Windows，里面是所有
+# 文件（直接运行 dist\Lumi\Lumi.exe 或 Lumi-Setup-1.1.1.exe）。
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      # 验证码模型 common_old.onnx 不在仓库里，取自 ddddocr（requirements-dev.txt）
+      - name: Captcha model (ddddocr)
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -r requirements-dev.txt
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: build_windows.ps1
+        shell: pwsh
+        run: ./build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumi-Windows
+          path: |
+            dist/Lumi-Setup-*.exe
+            dist/Lumi/**
+          retention-days: 14

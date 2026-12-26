@@ -1,0 +1,44 @@
+# 第三方软件声明
+
+Lumi 课光以 GPL-3.0 发布（见 `LICENSE`），基于开源项目 [Samueli924/chaoxing](https://github.com/Samueli924/chaoxing)（GPL-3.0）：核心逻辑来自原仓库，本项目用 Rust 重新实现。发行包里包含下列第三方软件，它们各自的许可证都允许与 GPL-3.0 的程序一起分发。
+
+## 应用
+
+电脑版和手机版的程序都由 Rust 编译，第三方代码静态链接进程序文件。依赖的完整清单和版本在 `rust/Cargo.lock`；`cargo deny check licenses`（`rust/deny.toml`，CI 每次都检查）确认每个依赖的许可证都在允许的列表里，且都可以与 GPL-3.0 的程序一起分发。各依赖的完整许可证文本在其源码包里（crates.io）。`cd rust; cargo deny list -l license` 可以列出每个依赖的许可证。
+
+### 主要组件
+
+| 软件 | 版本 | 许可证 | 用途 |
+|---|---|---|---|
+| Slint | 1.19 | GPL-3.0-only（本项目选用；另有 Slint 免版税 / 商业许可） | 电脑版界面、安装程序 |
+| wry、webview2-com | 0.58 / 0.39 | MIT 或 Apache-2.0 | 电脑版视频预览（嵌入 WebView2） |
+| Microsoft Edge WebView2 运行时 | — | 微软许可，系统组件，不随发行包分发（缺少时安装程序从微软下载） | 视频预览 |
+| ddddocr 文字识别模型 `common_old.onnx` | 1.6.1 | MIT | 验证码识别（发行包 `ocr\` 目录 / APK assets，xz 压缩；由本项目的 `xxt-onnx` 运行） |
+| ureq、rustls、ring、webpki-roots、webpki-root-certs | 3 / 0.23 / 0.17 / 1 / 1 | MIT 或 Apache-2.0；ring 另含 ISC；webpki-roots、webpki-root-certs 的证书数据为 CDLA-Permissive-2.0 | HTTPS（Windows 上另外信任系统的根证书） |
+| scraper、html5ever、selectors、cssparser | 0.24 等 | ISC / MIT 或 Apache-2.0 / MPL-2.0（selectors、cssparser、dtoa-short） | 解析超星页面 |
+| ttf-parser | 0.25 | MIT 或 Apache-2.0 | 识别超星的字体反爬 |
+| ed25519-dalek、curve25519-dalek | 2 / 4 | BSD-3-Clause | 规则包签名校验 |
+| liblzma（含 xz） | 0.4 | MIT 或 Apache-2.0；xz 为 0BSD | 安装程序的安装内容、解压验证码模型 |
+| tar、zip | 0.4 / 9 | MIT 或 Apache-2.0 / MIT | 安装内容、手机分享日志 |
+| zopfli | 0.8 | Apache-2.0 | zip 的依赖（手机分享日志） |
+| ICU4X 组件（icu_*、zerovec 等） | 2.x | Unicode-3.0 | 界面文字排版 |
+| parley、parley_engine | 0.12 | MIT 或 Apache-2.0；parley_engine 有本项目的修改（`rust/patches/README.md`） | 界面文字排版 |
+| tiny-skia、femtovg | 0.12 / 0.28 | BSD-3-Clause / MIT 或 Apache-2.0 | 界面绘制 |
+| jni | 0.21 | MIT 或 Apache-2.0 | 手机版 Kotlin 与 Rust 的接口 |
+
+其余依赖（约 500 个，含构建时才用的）都是 MIT、Apache-2.0、BSD、ISC、Zlib、BSL-1.0、Unicode-3.0、MPL-2.0、CC0 等宽松许可证。MPL-2.0 的 selectors / cssparser / dtoa-short 未经修改，源码见 crates.io。
+
+### Android 版另外包含
+
+| 软件 | 许可证 | 用途 |
+|---|---|---|
+| Kotlin 标准库、kotlinx.coroutines | Apache-2.0 | 应用代码 |
+| AndroidX、Jetpack Compose、Material 3、Material Icons | Apache-2.0 | 界面 |
+
+### 开发工具（不随发行包分发）
+
+Rust 工具链（MIT 或 Apache-2.0）、cargo-deny、cargo-ndk（MIT 或 Apache-2.0）；Python 工具（`requirements-dev.txt`：ddddocr（MIT，只取它的模型）、ONNX Runtime（MIT）、NumPy（BSD-3-Clause）、Pillow（MIT-CMU））。
+
+## 商标和图标
+
+“超星”是其权利人的商标。本项目与课程平台官方没有任何关联。应用图标（白色四芒星）是本项目原创，由 `assets/render_icon.py` 用矢量路径绘制，不含任何第三方图片。
