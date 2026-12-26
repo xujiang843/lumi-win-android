@@ -74,8 +74,48 @@ fn appdata() -> PathBuf {
     env_dir("APPDATA", &["AppData", "Roaming"])
 }
 
+/// The Desktop the user actually sees: Explorer's "Desktop" shell folder (it can be moved off
+/// %USERPROFILE%\Desktop, e.g. to D:\User\Desktop); else %USERPROFILE%\Desktop.
 fn desktop_folder() -> PathBuf {
+    let registered = reg::get_str(
+        reg::Root::User,
+        r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders",
+        "Desktop",
+    );
+    if let Some(p) = registered.map(|s| expand_env(&s)).filter(|s| !s.trim().is_empty()) {
+        return PathBuf::from(p);
+    }
     env_dir("USERPROFILE", &[]).join("Desktop")
+}
+
+/// `%VAR%` expansion for a REG_EXPAND_SZ registry value (unknown names are kept as written).
+fn expand_env(s: &str) -> String {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(i) = rest.find('%') {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 1..];
+        match after.find('%') {
+            Some(j) => {
+                let name = &after[..j];
+                match std::env::var(name) {
+                    Ok(v) => out.push_str(&v),
+                    Err(_) => {
+                        out.push('%');
+                        out.push_str(name);
+                        out.push('%');
+                    }
+                }
+                rest = &after[j + 1..];
+            }
+            None => {
+                out.push_str(&rest[i..]);
+                rest = "";
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 fn start_menu_folder() -> PathBuf {
