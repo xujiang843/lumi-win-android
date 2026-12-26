@@ -5,7 +5,8 @@
 //! failed the same way on a chapter test, which is left to the user. Network outages do not use a
 //! try. Captchas that cannot be passed cool down, log in again and restart the chapter (3 per
 //! run). Chapters 超星 has not opened yet wait until the earlier ones of their course are done.
-//! Videos / audio / live streams play one at a time (MEDIA_LOCK) unless `parallel_media`.
+//! 本分支不看视频：视频 / 音频任务点在 `process_chapter` 里直接丢弃（`keep_job`），不播放、
+//! 不计失败、不提醒手动完成。直播按 `auto_live` 决定，一次一个（MEDIA_LOCK）除非 `parallel_media`。
 
 use crate::chaoxing::{Chaoxing, StudyResult};
 use crate::decode::Obj;
@@ -41,8 +42,6 @@ pub const LIVE_CONFIRM_WAITS: [f64; 3] = [0.0, 5.0, 10.0];
 /// Settings of a run that decide what is automated ([common]).
 #[derive(Debug, Clone)]
 pub struct RunSettings {
-    /// false: video / audio task points are skipped without a reminder (the user only wants quizzes)
-    pub auto_video: bool,
     pub auto_documents: bool,
     pub auto_live: bool,
     pub parallel_media: bool,
@@ -56,7 +55,6 @@ pub struct RunSettings {
 impl Default for RunSettings {
     fn default() -> Self {
         RunSettings {
-            auto_video: true,
             auto_documents: true,
             auto_live: true,
             parallel_media: false,
@@ -72,7 +70,8 @@ static MEDIA_LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
 
 pub fn automated(job: &Obj, s: &RunSettings) -> bool {
     match get_str(job, "type").as_str() {
-        "video" => s.auto_video,
+        // 本分支不看视频：video（含音频）永远不自动
+        "video" => false,
         "workid" => true,
         "document" => s.auto_documents,
         "live" => s.auto_live,
@@ -80,10 +79,10 @@ pub fn automated(job: &Obj, s: &RunSettings) -> bool {
     }
 }
 
-/// Task points that stay in the chapter's work list. With 自动看视频 (视频 / 音频) off, video and
-/// audio points are dropped silently: not watched, not counted as failed, no manual reminder.
-fn keep_job(job: &Obj, s: &RunSettings) -> bool {
-    !(get_str(job, "type") == "video" && !s.auto_video)
+/// Task points that stay in the chapter's work list. Video / audio points are always dropped
+/// silently: not watched, not counted as failed, no manual reminder.
+fn keep_job(job: &Obj) -> bool {
+    get_str(job, "type") != "video"
 }
 
 fn is_media(job: &Obj) -> bool {
@@ -104,8 +103,8 @@ fn process_job_inner(cx: &Chaoxing, s: &RunSettings, course: &Obj, job: &mut Obj
     if stop::requested() {
         return Err(TaskError::RunStopped("运行已停止".into()));
     }
-    if !keep_job(job, s) {
-        // 设置里关闭了“视频 / 音频”：直接跳过，不提醒手动完成
+    if !keep_job(job) {
+        // 视频 / 音频：直接跳过，不提醒手动完成
         return Ok(StudyResult::Success);
     }
     if !automated(job, s) {
@@ -296,10 +295,10 @@ pub fn process_chapter(cx: &Chaoxing, s: &RunSettings, course: &Obj, point: &mut
         return Ok(ChapterResult::NotOpen);
     }
     let before = jobs.len();
-    jobs.retain(|j| keep_job(j, s));
+    jobs.retain(keep_job);
     if jobs.len() < before {
         info!(
-            "已关闭自动看视频：跳过章节 {} 的 {} 个视频 / 音频任务点",
+            "跳过视频：章节 {} 的 {} 个视频 / 音频任务点不播放",
             title,
             before - jobs.len()
         );
@@ -1156,21 +1155,20 @@ mod tests {
     fn what_runs_automatically() {
         let job = |t: &str| manual::obj(json!({"type": t}));
         let mut s = RunSettings::default();
-        for t in ["video", "workid", "document", "live"] {
+        for t in ["workid", "document", "live"] {
             assert!(automated(&job(t), &s), "{t}");
         }
+        assert!(!automated(&job("video"), &s), "视频永远不自动");
         for t in ["read", "vote", "discuss", ""] {
             assert!(!automated(&job(t), &s), "{t}");
         }
         s.auto_live = false;
         s.auto_documents = false;
         assert!(!automated(&job("live"), &s) && !automated(&job("document"), &s));
-        assert!(automated(&job("video"), &s));
-        // 视频 / 音频 off: not automated and dropped from the work list; quizzes always stay
-        s.auto_video = false;
+        // 本分支不看视频：video 永远不自动、永远从任务列表里丢弃；章节检测永远保留
         assert!(!automated(&job("video"), &s));
-        assert!(!keep_job(&job("video"), &s));
-        assert!(keep_job(&job("workid"), &s), "章节检测照常做");
+        assert!(!keep_job(&job("video")));
+        assert!(keep_job(&job("workid")), "章节检测照常做");
         assert!(automated(&job("workid"), &s));
     }
 }

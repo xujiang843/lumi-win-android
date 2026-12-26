@@ -4,8 +4,8 @@
 
 ## 未发布
 
-- 修复（自动完成 / 本分支）：关闭“视频 / 音频”后仍会看视频。原因：本分支版本号仍是 1.1.1，原项目 Kerxs/Lumi 的 `hotfix-channel` 里正好有一个给 1.1.1 的热更新核心（`lumi-hotfix-1.1.1-1-windows-x86_64.exe`），应用启动后自动下载它，下次开始任务改用它作为任务核心——那是不含 `auto_video` 的旧代码，于是照常播放视频（日志里“任务核心：Version 1.1.1-Hotfix 0.0.1”）。修复：版本号改为 **1.1.2**（旧热更新因版本不匹配不再生效、也不会被误判为需要更新到原版 1.1.1），热更新 / 规则包 / 更新检查 / 反馈链接的仓库地址从 `Kerxs/Lumi` 改成本分支 `xujiang843/lumi-win-android`（本仓库没有 `hotfix-channel` 发布，拉不到任何热更新或规则包，原项目以后发布的热更新也覆盖不了本分支），热更新默认改为关闭（`config_template.ini`、`schema.json`），Android `versionName` 1.1.2 / `versionCode` 110102。电脑端首次运行会丢掉旧版本的热更新缓存（`%APPDATA%\Lumi\hotpatch.1.1`）。
-- 新增（自动完成）：设置 → 自动完成里新增“视频 / 音频”开关（`common.auto_video`，默认开）。作业里有不用看视频、只用做章节练习的课程时，关闭后视频和音频任务点直接跳过：不播放、不上报、不算失败、不提醒手动完成，也跳过“补漏”那遍；章节检测等已开启的任务照常完成。电脑和手机共用同一份设置表单（`schema.json`），两端的引导页同步改写。测试：`what_runs_automatically`（`automated` / `keep_job`）、`old_config_is_read_as_left_and_new_options_get_defaults`（旧配置没有该项按 true）、`schema_loads_and_round_trips`、`scenario_video_not_watched_when_auto_video_is_off`。兼容：新设置项，旧配置没有时为开（与原来行为一致）。
+- 改动（自动完成 / 本分支）：**不再看视频**。视频 / 音频任务点在 `process_chapter` 里一律丢弃（`keep_job`）：不播放、不上报进度、不算失败、不提醒手动完成；日志写“本分支不看视频…”和每章“跳过视频：章节 … 的 N 个视频 / 音频任务点不播放”。设置里不再有“视频 / 音频”“同时看多个视频”开关（`schema.json`、`config_template.ini`、`feedback.rs`），章节检测（`workid`）总是自动完成，课件 / 作业 / 直播仍由各自的开关决定。新增端到端测试 `video_and_audio_are_always_skipped_quizzes_still_done`；原来依赖播放视频的测试（`scenario_video.rs`、并行播放视频、暂停计时、e2e 播放断言等）随能力一起去掉，`scenario_chapters` / `e2e_mock` / Android `run_mock` 改为断言跳过视频。
+- 修复（自动完成 / 本分支）：此前关闭“视频 / 音频”后仍会看视频，或本分支改动被覆盖。原因：本分支原来仍是 1.1.1，原项目 Kerxs/Lumi 的 `hotfix-channel` 里有一个给 1.1.1 的热更新核心（日志里“任务核心：Version 1.1.1-Hotfix 0.0.1”），应用启动时自动下载它，下次开始任务就改用它（不含本分支改动）。修复：版本号改为 **1.1.2**（桌面 `rust/Cargo.toml`、`Cargo.lock`；Android `versionName` 1.1.2 / `versionCode` 110102），旧热更新因版本不匹配不再生效；热更新 / 规则包 / 更新检查 / 反馈链接的仓库地址从 `Kerxs/Lumi` 改成本分支 `xujiang843/lumi-win-android`（热更新与规则包渠道指向本仓库，本仓库没有 `hotfix-channel` 发布，原项目以后的热更新也覆盖不了本分支）；`hot_update` 默认关闭（`config_template.ini`、`schema.json`）；旧版本下载的热更新缓存（`%APPDATA%\Lumi\hotpatch.1.1`）需删除（已删）。
 
 ## 1.1.1（2026-12-17）
 

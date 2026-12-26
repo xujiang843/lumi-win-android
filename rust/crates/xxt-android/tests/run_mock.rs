@@ -64,13 +64,9 @@ fn a_phone_run_events_course_choice_and_exit_code() {
         events.iter().any(|e| e["type"] == "activity" && e["kind"] == "course"),
         "activity events"
     );
-    // the mock's video is already watched to the end: 超星 confirms it without a progress bar
-    let video = events.iter().find(|e| e["type"] == "videopreview").expect("video preview event");
-    assert!(
-        video["source"].as_str().unwrap_or("").contains("cldisk.com") || !video["title"].as_str().unwrap_or("").is_empty(),
-        "{video}"
-    );
-    assert!(logs.iter().any(|l| l.contains("任务完成: 第一课.mp4")), "{logs:?}");
+    // 视频 / 音频永远跳过：没有视频预览事件，日志写明跳过视频
+    assert!(!events.iter().any(|e| e["type"] == "videopreview"), "{events:?}");
+    assert!(logs.iter().any(|l| l.contains("跳过视频")), "{logs:?}");
     // stored encrypted with the phone's data key; the log names the run without the account
     assert!(std::fs::read_to_string(data.join("cookies.txt")).unwrap().starts_with("enc:v1:"));
 }

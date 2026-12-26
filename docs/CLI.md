@@ -31,8 +31,7 @@ Lumi.exe --cli --data D:\lumi-b run --yes
 | --- | --- |
 | `common.course_list` | 只学这些课程，课程 ID 用逗号隔开（`Lumi.exe --cli courses` 里能看到）；留空学全部 |
 | `common.use_cookies` | `true`：用数据文件夹里的 `cookies.txt` 登录，不用账号密码 |
-| `common.auto_video` | 是否看视频 / 音频；`false` 时跳过视频，只做章节检测等已开启的任务 |
-| `common.auto_documents` / `auto_homework` / `auto_live` | 自动完成课件、作业、直播（`true` / `false`） |
+| `common.auto_documents` / `auto_homework` / `auto_live` | 自动完成课件、作业、直播（`true` / `false`）；视频 / 音频任务点始终跳过 |
 | `tiku.provider` | 答题来源 |
 | `tiku.key` / `tiku.tokens` | AI 服务的 API Key / 题库的 TOKEN（加密保存） |
 | `notification.provider` / `notification.url` | 运行结束或需要处理时的推送 |

@@ -75,7 +75,6 @@ impl Common {
             course_list,
             speed: g("speed", "1").trim().parse().unwrap_or(1.0),
             settings: RunSettings {
-                auto_video: b("auto_video", true),
                 auto_documents: b("auto_documents", true),
                 auto_live: b("auto_live", true),
                 parallel_media: b("parallel_media", false),
@@ -250,12 +249,7 @@ fn run_inner(ini: &Ini, notifier: &mut Option<Notifier>) -> std::result::Result<
         info!("{}", line);
     }
     telemetry::gauge("cfg.parallel_media", if common.settings.parallel_media { 1.0 } else { 0.0 });
-    if !common.settings.auto_video {
-        info!("已关闭自动看视频：视频和音频任务会跳过，只完成章节检测等已开启的任务");
-    }
-    if common.settings.auto_video && !common.settings.parallel_media && common.settings.jobs > 1 {
-        info!("视频一次只看一个（避免超星判定异常、清掉已看的进度），章节检测等其他任务照常并行");
-    }
+    info!("本分支不看视频：视频和音频任务点直接跳过，只完成章节检测等已开启的任务");
 
     if !common.use_cookies && (common.username.is_empty() || common.password.is_empty()) {
         return Err(RunEnd::Login("还没有填写账号和密码".into()));
@@ -285,15 +279,12 @@ fn run_inner(ini: &Ini, notifier: &mut Option<Notifier>) -> std::result::Result<
         .run()
         .map_err(RunEnd::from)?;
 
-    // 关闭自动看视频时章节通常不会显示“已完成”（视频没看），不再补漏
-    if common.settings.auto_video {
-        let (leftover, _) = scheduler::unfinished_chapters(&cx, &courses);
-        if !leftover.is_empty() {
-            info!("补漏：还有 {} 个章节没有显示完成，再处理一遍", leftover.len());
-            let mut s = common.settings.clone();
-            s.notopen_action = "continue".into();
-            JobProcessor::new(cx.clone(), leftover, s).run().map_err(RunEnd::from)?;
-        }
+    let (leftover, _) = scheduler::unfinished_chapters(&cx, &courses);
+    if !leftover.is_empty() {
+        info!("补漏：还有 {} 个章节没有显示完成，再处理一遍", leftover.len());
+        let mut s = common.settings.clone();
+        s.notopen_action = "continue".into();
+        JobProcessor::new(cx.clone(), leftover, s).run().map_err(RunEnd::from)?;
     }
 
     if common.auto_homework || common.watch_activities {
@@ -461,7 +452,6 @@ jobs = 3
 notopen_action = continue
 retry_interval = 8
 auto_documents = false
-auto_video = false
 auto_homework = true
 homework_submit = false
 watch_activities = true
@@ -497,7 +487,6 @@ note = left alone
             (3, "continue", 8.0)
         );
         assert!(!c.settings.auto_documents && !c.homework_submit && !c.telemetry);
-        assert!(!c.settings.auto_video, "in the file as false");
         assert!(c.settings.auto_live, "not in the file: default on");
         assert!(!c.settings.parallel_media);
         let v = crate::schema::read_values(&ini);
@@ -506,7 +495,6 @@ note = left alone
         assert_eq!(v["tiku.cover_rate"], "0.8");
         assert_eq!(v["notification.url"], "https://api.day.app/abc");
         assert_eq!(v["common.auto_live"], "true");
-        assert_eq!(v["common.auto_video"], "false", "in the file as false");
         assert_eq!(v["tiku.ai_batch"], "5");
         assert_eq!(v["tiku.image_mode"], "auto");
         // a bad notopen_action / jobs falls back instead of breaking the run
@@ -620,7 +608,7 @@ password = 123
         assert_eq!(c.settings.jobs, 1);
         assert_eq!(c.settings.notopen_action, "retry");
         assert_eq!(c.course_list, vec!["1", "2"]);
-        assert!(c.auto_homework && c.settings.auto_video && c.settings.auto_documents && !c.settings.parallel_media);
+        assert!(c.auto_homework && c.settings.auto_documents && !c.settings.parallel_media);
         assert_eq!(c.settings.retry_interval, 5.0);
     }
 }

@@ -1,6 +1,6 @@
 //! A whole run against a local mock of 超星 (127.0.0.1): cookies login, course list, chapter
-//! list, task cards, video status, progress reports until 超星 confirms, completion report.
-//! Every https://*.chaoxing.com request goes to the mock (`http::test_origin`).
+//! list, task cards (the video / audio points are skipped, never played or reported), completion
+//! report. Every https://*.chaoxing.com request goes to the mock (`http::test_origin`).
 
 mod common;
 
@@ -47,32 +47,18 @@ fn whole_run_against_mock() {
         .collect();
     let all = logs.join("\n");
     assert_eq!(code, 0, "exit code; log:\n{all}");
-    assert!(all.contains("任务完成: 第一课.mp4"), "{all}");
-    assert!(all.contains("完成情况：测试课程 2/2 章（共 100%）"), "{all}");
+    assert!(all.contains("本分支不看视频"), "{all}");
+    assert!(all.contains("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放"), "{all}");
+    assert!(!all.contains("任务完成: 第一课.mp4"), "{all}");
+    // video not watched: the only finished chapter is 1.2 (already done in the mock)
+    assert!(all.contains("完成情况：测试课程 1/2 章（共 50%）"), "{all}");
     assert!(all.contains("所有课程学习任务已完成"), "{all}");
     assert!(!all.contains("张三"), "the name is masked in logs");
 
-    let reports = mock.reports.lock();
-    assert!(reports.len() >= 2, "start + end reports");
-    assert_eq!(reports[0]["isdrag"], "3");
-    assert_eq!(reports.last().unwrap()["isdrag"], "4");
-    assert_eq!(reports[0]["rt"], "0.9");
-    assert_eq!(reports[0]["userid"], "42");
-    // the enc of the first report (md5 with the 超星 salt)
-    let r = &reports[0];
-    let want = md5_hex(&format!(
-        "[200][42][j1][o1][{}][d_yHJ!$pdA~5][3000][0_3]",
-        r["playingTime"].parse::<i64>().unwrap() * 1000
-    ));
-    assert_eq!(r["enc"], want);
+    assert!(mock.reports.lock().is_empty(), "no video progress is reported");
     let hits = mock.hits.lock();
     assert!(
         !hits.iter().any(|h| h.contains("fanyalogin")),
         "cookies login did not post the password form"
     );
-}
-
-fn md5_hex(s: &str) -> String {
-    use md5::{Digest, Md5};
-    hex::encode(Md5::digest(s.as_bytes()))
 }

@@ -3,18 +3,9 @@
   {
    "id": "auto",
    "title": "自动完成",
-   "subtitle": "章节检测总是自动完成；这里决定是否看视频，以及课件、作业和课堂活动",
+   "subtitle": "章节检测总是自动完成；视频和音频不播放（直接跳过）；这里决定课件、作业和课堂活动",
    "icon": "",
    "fields": [
-    {
-     "id": "common.auto_video",
-     "section": "common",
-     "key": "auto_video",
-     "type": "switch",
-     "label": "视频 / 音频",
-     "hint": "关闭后视频和音频任务直接跳过，不提醒手动完成；章节检测等其他已开启的任务照常完成",
-     "default": "true"
-    },
     {
      "id": "common.auto_documents",
      "section": "common",
@@ -32,15 +23,6 @@
      "label": "直播",
      "hint": "按直播的时长逐分钟观看（1 倍速，一场直播要等它的时长那么久）；还没开始或没有回放的直播会提醒你",
      "default": "true"
-    },
-    {
-     "id": "common.parallel_media",
-     "section": "common",
-     "key": "parallel_media",
-     "type": "switch",
-     "label": "同时看多个视频",
-     "hint": "默认一次只看一个视频（章节检测、课件等照常并行）。开启后不同章节的视频同时播放，更快，但超星可能判定异常并清掉已看的进度（回溯）",
-     "default": "false"
     },
     {
      "id": "common.auto_homework",

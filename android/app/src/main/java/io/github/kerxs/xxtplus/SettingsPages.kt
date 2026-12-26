@@ -98,7 +98,7 @@ fun SettingsScreen(snackbar: SnackbarHostState, reopenGuide: () -> Unit) {
         },
         Section("auto", "自动完成", Icons.Filled.AutoMode) {
             fun on(id: String) = values[id] != "false"
-            listOfNotNull("视频".takeIf { on("common.auto_video") }, "章节检测", "课件".takeIf { on("common.auto_documents") },
+            listOfNotNull("章节检测", "课件".takeIf { on("common.auto_documents") },
                 if (on("common.auto_homework")) (if (on("common.homework_submit")) "作业" else "作业（只保存）") else null)
                 .joinToString("、")
         },

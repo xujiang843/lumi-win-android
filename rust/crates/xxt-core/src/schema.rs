@@ -280,7 +280,6 @@ mod tests {
         assert_eq!(v["tiku.tokens"], "");
         assert_eq!(v["tiku.delay"], "3");
         assert_eq!(v["common.auto_documents"], "true");
-        assert_eq!(v["common.auto_video"], "true");
         let mut out = Ini::new();
         write_values(&mut out, &v);
         assert_eq!(out.get("tiku", "delay"), Some("3"));

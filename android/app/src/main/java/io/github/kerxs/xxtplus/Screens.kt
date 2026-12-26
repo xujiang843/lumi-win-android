@@ -316,7 +316,7 @@ fun OnboardingScreen(brandHidden: Boolean, order: List<Int> = (0..8).toList(), n
                 when (s) {
                     0 -> XCard(Modifier.fillMaxWidth(), title = "欢迎使用Lumi 课光 手机版") {
                         Text("与电脑版使用同一套任务逻辑。接下来几步完成：", color = c.text, fontSize = 14.sp)
-                        listOf("阅读免责声明", "填写超星账号", "选择自动完成的内容（视频、课件、作业）", "选择章节检测和作业的答题来源",
+                        listOf("阅读免责声明", "填写超星账号", "选择自动完成的内容（课件、作业）", "选择章节检测和作业的答题来源",
                             "权限设置（允许通知、关闭电池优化、自启动与后台运行）").forEach {
                             Text("• $it", color = c.text, fontSize = 14.sp)
                         }
@@ -348,7 +348,7 @@ fun OnboardingScreen(brandHidden: Boolean, order: List<Int> = (0..8).toList(), n
                             Text("• 章节检测：用下一步设置的题库或 AI 查答案，达到覆盖率时提交", color = c.text, fontSize = 14.sp)
                         }
                         SettingsModel.group("auto")?.let { SettingsGroupCard(it, appearDelay = 60) }
-                        Text("不想看视频时，在下面关闭“视频 / 音频”，只做章节检测等已开启的任务；作业会用答题来源自动作答，打开“作业自动提交”时直接提交；随堂练习只在上课时开放几分钟，需要你自己完成，发现后会提醒。之后可以在“设置 → 自动完成”里修改。",
+                        Text("视频和音频不会播放（直接跳过）；作业会用答题来源自动作答，打开“作业自动提交”时直接提交；随堂练习只在上课时开放几分钟，需要你自己完成，发现后会提醒。之后可以在“设置 → 自动完成”里修改。",
                             color = c.muted, fontSize = 12.sp)
                     }
                     4 -> {
