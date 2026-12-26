@@ -181,14 +181,26 @@ fn video_not_watched_when_auto_video_is_off() {
         }
         if r.path.ends_with("/mooc-ans/api/work") {
             let done = !m.to("/work/addStudentWorkNew").is_empty();
-            return Some((200, HTML, if done { format!("{}{}", graded("1"), graded("2")) } else { PAGE.to_string() }));
+            return Some((
+                200,
+                HTML,
+                if done {
+                    format!("{}{}", graded("1"), graded("2"))
+                } else {
+                    PAGE.to_string()
+                },
+            ));
         }
         if r.path.ends_with("/work/addStudentWorkNew") {
             return Some((200, JSON, json!({"status": true, "msg": "提交成功"}).to_string()));
         }
         let submitted = !m.to("/work/addStudentWorkNew").is_empty();
         if submitted && r.path.ends_with("/work/record-list") {
-            return Some((200, HTML, r#"<span class="viewNum">第1次</span><span class="viewScore">100分</span>"#.into()));
+            return Some((
+                200,
+                HTML,
+                r#"<span class="viewNum">第1次</span><span class="viewScore">100分</span>"#.into(),
+            ));
         }
         if submitted && r.path.ends_with("/work/record-detail") {
             return Some((200, HTML, format!("{}{}", graded("1"), graded("2"))));
@@ -196,7 +208,13 @@ fn video_not_watched_when_auto_video_is_off() {
         if r.path == "/adapter" {
             let q: serde_json::Value = serde_json::from_str(&r.body).unwrap_or_default();
             let title = q["question"].as_str().unwrap_or("");
-            let best = if title.contains("一加一") { json!(["2"]) } else if title.contains("地球") { json!(["对"]) } else { json!([]) };
+            let best = if title.contains("一加一") {
+                json!(["2"])
+            } else if title.contains("地球") {
+                json!(["对"])
+            } else {
+                json!([])
+            };
             return Some((200, JSON, json!({"answer": {"bestAnswer": best}}).to_string()));
         }
         None
@@ -207,7 +225,11 @@ fn video_not_watched_when_auto_video_is_off() {
     assert!(out.has("跳过章节 1.1 视频与检测 的 1 个视频 / 音频任务点"), "{log}");
     assert!(m.to("/ananas/status/o1").is_empty(), "video never started:\n{log}");
     assert!(m.to("/multimedia/log/").is_empty(), "{log}");
-    assert!(!out.manual().iter().any(|(n, ..)| n == "第一课.mp4"), "no reminder for a skipped video: {:?}", out.manual());
+    assert!(
+        !out.manual().iter().any(|(n, ..)| n == "第一课.mp4"),
+        "no reminder for a skipped video: {:?}",
+        out.manual()
+    );
     assert_eq!(m.to("/work/addStudentWorkNew").len(), 1, "{log}");
     assert!(out.has("章节检测已提交并批阅"), "{log}");
 }

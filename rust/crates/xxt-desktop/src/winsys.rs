@@ -228,4 +228,3 @@ pub fn set_clipboard(text: &str) -> bool {
         ok
     }
 }
-
