@@ -143,8 +143,7 @@ fn locked_chapters_wait_and_open_in_order() {
     assert_eq!(out.code, 0, "{log}");
     assert!(out.has("1 个章节等前面的完成后才开放"), "{log}");
     assert!(
-        out.at("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放")
-            < out.at("章节没有需要完成的任务点（只有文字等内容）: 1.2 下一节"),
+        out.at("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放") < out.at("章节没有需要完成的任务点（只有文字等内容）: 1.2 下一节"),
         "{log}"
     );
 

@@ -297,11 +297,7 @@ pub fn process_chapter(cx: &Chaoxing, s: &RunSettings, course: &Obj, point: &mut
     let before = jobs.len();
     jobs.retain(keep_job);
     if jobs.len() < before {
-        info!(
-            "跳过视频：章节 {} 的 {} 个视频 / 音频任务点不播放",
-            title,
-            before - jobs.len()
-        );
+        info!("跳过视频：章节 {} 的 {} 个视频 / 音频任务点不播放", title, before - jobs.len());
     }
     if get_bool(point, "has_finished") {
         // "finished" in the chapter list does not mean its homework was handed in (upstream
