@@ -1401,10 +1401,7 @@ impl Chaoxing {
         if cpi.is_empty() {
             cpi = fallback_cpi.to_string();
         }
-        // No `jobid` / `originJobId` here: since 2026-12 超星 answers /mooc-ans/api/work with
-        // HTTP 403 (「您没有权限访问该页面」) when `jobid` is in the query (verified with a real
-        // account: without it the page returns 200 with the questions). workId is enough.
-        Request::get("https://mooc1.chaoxing.com/mooc-ans/api/work")
+        let req = Request::get("https://mooc1.chaoxing.com/mooc-ans/api/work")
             .query("api", "1")
             .query("workId", jobid.replace("work-", ""))
             .query("needRedirect", "true")
@@ -1417,7 +1414,16 @@ impl Chaoxing {
             .query("type", "")
             .query("enc", get_str(job, "enc"))
             .query("mooc2", "1")
-            .query("courseid", get_str(course, "courseId"))
+            .query("courseid", get_str(course, "courseId"));
+        // Since 2026-12 超星 answers /mooc-ans/api/work with 403 (「您没有权限访问该页面」) unless the
+        // parameters match the card: a task point (`job` true, i.e. no `_no_job`) needs `jobid`
+        // (and originJobId); a quiz card without `job` (e.g. “第一章测试练习”) gets 403 when
+        // `jobid` is sent. Verified with a real account on both kinds.
+        if get_bool(job, "_no_job") {
+            req
+        } else {
+            req.query("jobid", &jobid).query("originJobId", &jobid)
+        }
     }
 
     pub fn study_work(&self, course: &Obj, job: &mut Obj, info: &Obj) -> Result<StudyResult> {

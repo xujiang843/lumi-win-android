@@ -111,11 +111,12 @@ fn answers_from_the_bank_are_submitted() {
     assert!(out.has("章节检测已提交并批阅，不再重复提交"), "{log}");
     assert!(out.has("提交答题成功 -> 提交成功"), "{log}");
     assert!(out.has("章节检测全部正确（成绩 100 分），通过！"), "{log}");
+    // a task point (`job: true`) must carry jobid: 超星 returns 403 without it
     let work_pages = m.to("/mooc-ans/api/work");
     assert!(!work_pages.is_empty(), "{log}");
     assert!(
-        work_pages.iter().all(|r| !r.query.contains_key("jobid")),
-        "the work page must not carry jobid: 超星 returns 403 for it"
+        work_pages.iter().all(|r| r.q("jobid") == "work-555" && r.q("originJobId") == "work-555"),
+        "a job card's work page must carry jobid/originJobId"
     );
     let sub = m.to("/work/addStudentWorkNew");
     assert_eq!(sub.len(), 1, "{log}");
@@ -329,4 +330,62 @@ fn forbidden_work_page_is_not_parsed_for_questions() {
     assert!(out.has("无效响应 (Code: 403, 页面「无权限访问」), 重试中..."), "{log}");
     assert!(!out.has("字体"), "{log}");
     assert!(out.has("获取章节检测题目失败"), "{log}");
+}
+
+/// A quiz card without `job` (e.g. “第一章测试练习”): the work page must NOT carry `jobid` —
+/// 超星 returns 403 for it (a `job: true` task point is the opposite, see
+/// `answers_from_the_bank_are_submitted`). Both kinds were checked against the real site.
+#[test]
+fn work_card_without_job_does_not_send_jobid() {
+    let _g = SERIAL.lock();
+    let hook = |m: &Mock, r: &Req| {
+        if scene::cards_of(r) == Some(("11", "0")) {
+            let card = json!({"type": "workid", "enc": "e", "otherInfo": "nodeId_11-cpi_300",
+                              "property": {"title": "第一章测试练习", "workid": "555", "_jobid": "work-555"}});
+            return Some((200, HTML, mock::card_page("11", json!([card]))));
+        }
+        if r.path.ends_with("/mooc-ans/api/work") {
+            let done = !m.to("/work/addStudentWorkNew").is_empty();
+            return Some((
+                200,
+                HTML,
+                if done {
+                    format!("{}{}", graded("1"), graded("2"))
+                } else {
+                    PAGE.to_string()
+                },
+            ));
+        }
+        if r.path.ends_with("/work/addStudentWorkNew") {
+            return Some((200, JSON, ok_submit()));
+        }
+        let submitted = !m.to("/work/addStudentWorkNew").is_empty();
+        if submitted && r.path.ends_with("/work/record-list") {
+            return Some((
+                200,
+                HTML,
+                r#"<span class="viewNum">第1次</span><span class="viewScore">100分</span>"#.into(),
+            ));
+        }
+        if submitted && r.path.ends_with("/work/record-detail") {
+            return Some((200, HTML, format!("{}{}", graded("1"), graded("2"))));
+        }
+        if r.path == "/adapter" {
+            let q: serde_json::Value = serde_json::from_str(&r.body).unwrap_or_default();
+            let title = q["question"].as_str().unwrap_or("");
+            let best = if title.contains("一加一") { json!(["2"]) } else { json!(["对"]) };
+            return Some((200, JSON, json!({"answer": {"bestAnswer": best}}).to_string()));
+        }
+        None
+    };
+    let (m, out) = scene::run(fast(), "", TIKU, hook);
+    let log = out.log_text();
+    assert_eq!(out.code, 0, "{log}");
+    let pages = m.to("/mooc-ans/api/work");
+    assert!(!pages.is_empty(), "{log}");
+    assert!(
+        pages.iter().all(|r| !r.query.contains_key("jobid") && !r.query.contains_key("originJobId")),
+        "a card without job must not carry jobid: 超星 returns 403 for it"
+    );
+    assert_eq!(m.to("/work/addStudentWorkNew").len(), 1, "{log}");
 }

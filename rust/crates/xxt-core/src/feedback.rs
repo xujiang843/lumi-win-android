@@ -145,10 +145,7 @@ fn settings_lines(values: &Values) -> Vec<String> {
         get(values, "tiku.cover_rate"),
         yn(on(values, "common.work_redo_enabled"))
     ));
-    v.push(format!(
-        "只做章节检测（题目）；章节筛选：{}",
-        get(values, "common.chapter_filter")
-    ));
+    v.push(format!("只做章节检测（题目）；章节筛选：{}", get(values, "common.chapter_filter")));
     v.push(format!("自动热更新：{}", yn(on(values, "common.hot_update"))));
     v
 }
