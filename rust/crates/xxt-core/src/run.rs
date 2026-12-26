@@ -506,7 +506,7 @@ note = left alone
         assert_eq!(v["tiku.cover_rate"], "0.8");
         assert_eq!(v["notification.url"], "https://api.day.app/abc");
         assert_eq!(v["common.auto_live"], "true");
-        assert_eq!(v["common.auto_video"], "true");
+        assert_eq!(v["common.auto_video"], "false", "in the file as false");
         assert_eq!(v["tiku.ai_batch"], "5");
         assert_eq!(v["tiku.image_mode"], "auto");
         // a bad notopen_action / jobs falls back instead of breaking the run
