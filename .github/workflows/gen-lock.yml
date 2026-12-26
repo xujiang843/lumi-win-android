@@ -1,0 +1,21 @@
+name: Regenerate Cargo.lock
+
+# 手动运行一次：按当前的 Cargo.toml 重新生成 rust/Cargo.lock，作为 artifact 传出来。
+on:
+  workflow_dispatch:
+
+jobs:
+  lock:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo metadata (updates the lock file)
+        working-directory: rust
+        run: |
+          cargo metadata --format-version 1 > $null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: rust/Cargo.lock
+          retention-days: 1
