@@ -345,7 +345,11 @@ mod tests {
             "Setup.exe",
             &sha
         ));
-        assert!(bad("http://github.com/xujiang843/lumi-win-android/releases/download/a/Setup.exe", "Setup.exe", &sha));
+        assert!(bad(
+            "http://github.com/xujiang843/lumi-win-android/releases/download/a/Setup.exe",
+            "Setup.exe",
+            &sha
+        ));
         assert!(bad(url, "..\\Lumi-Setup.exe", &sha), "a file name with folders");
         assert!(bad(url, "sub/Lumi-Setup.exe", &sha));
         assert!(bad(url, "Lumi-Windows-1.0.0.zip", &sha), "not the setup program");
@@ -394,8 +398,12 @@ mod tests {
         assert_eq!(parse_version("x"), vec![0]);
         let r = json!({"assets": [{"name": "Lumi-Windows-1.0.1.zip"}, {"name": "Lumi-Setup-1.0.1.exe"}]});
         assert_eq!(pick_asset(&r).unwrap()["name"], "Lumi-Setup-1.0.1.exe");
-        assert!(trusted_download("https://github.com/xujiang843/lumi-win-android/releases/download/v1.0.1/a.exe"));
-        assert!(!trusted_download("https://example.com/xujiang843/lumi-win-android/releases/download/a.exe"));
+        assert!(trusted_download(
+            "https://github.com/xujiang843/lumi-win-android/releases/download/v1.0.1/a.exe"
+        ));
+        assert!(!trusted_download(
+            "https://example.com/xujiang843/lumi-win-android/releases/download/a.exe"
+        ));
     }
 
     /// Old installs update themselves with the same rule (a setup exe among the assets) but only
