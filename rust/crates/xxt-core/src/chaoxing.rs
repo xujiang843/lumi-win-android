@@ -1401,11 +1401,12 @@ impl Chaoxing {
         if cpi.is_empty() {
             cpi = fallback_cpi.to_string();
         }
+        // No `jobid` / `originJobId` here: since 2026-12 超星 answers /mooc-ans/api/work with
+        // HTTP 403 (「您没有权限访问该页面」) when `jobid` is in the query (verified with a real
+        // account: without it the page returns 200 with the questions). workId is enough.
         Request::get("https://mooc1.chaoxing.com/mooc-ans/api/work")
             .query("api", "1")
             .query("workId", jobid.replace("work-", ""))
-            .query("jobid", &jobid)
-            .query("originJobId", &jobid)
             .query("needRedirect", "true")
             .query("skipHeader", "true")
             .query("knowledgeid", pick("knowledgeid"))

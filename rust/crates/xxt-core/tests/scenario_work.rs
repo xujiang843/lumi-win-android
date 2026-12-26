@@ -111,6 +111,12 @@ fn answers_from_the_bank_are_submitted() {
     assert!(out.has("章节检测已提交并批阅，不再重复提交"), "{log}");
     assert!(out.has("提交答题成功 -> 提交成功"), "{log}");
     assert!(out.has("章节检测全部正确（成绩 100 分），通过！"), "{log}");
+    let work_pages = m.to("/mooc-ans/api/work");
+    assert!(!work_pages.is_empty(), "{log}");
+    assert!(
+        work_pages.iter().all(|r| !r.query.contains_key("jobid")),
+        "the work page must not carry jobid: 超星 returns 403 for it"
+    );
     let sub = m.to("/work/addStudentWorkNew");
     assert_eq!(sub.len(), 1, "{log}");
     assert_eq!(sub[0].form("pyFlag"), "");

@@ -4,6 +4,7 @@
 
 ## 未发布
 
+- 修复（答题 / 本分支）：章节检测一直报 `无效响应 (Code: 403, 页面「403」)` / `获取章节检测题目失败: RuntimeError`。原因：超星现在对带 `jobid` 参数的 `/mooc-ans/api/work` 请求直接返回 403（页面写「很抱歉，您没有权限访问该页面！」）；用真实账号验证，去掉 `jobid` / `originJobId` 两个查询参数后同一请求返回 200 和正常的题目页（`workId` 等其余参数不变）。`chaoxing.rs` 的 `work_page_request` 已去掉这两个参数；场景测试 `answers_from_the_bank_are_submitted` 增加断言：请求题目页时不能带 `jobid`。版本 1.1.3（Android versionName 1.1.3 / versionCode 110103、Cargo.lock 同步）。
 - 改动（自动完成 / 本分支）：**不再看视频**。视频 / 音频任务点在 `process_chapter` 里一律丢弃（`keep_job`）：不播放、不上报进度、不算失败、不提醒手动完成；日志写“本分支不看视频…”和每章“跳过视频：章节 … 的 N 个视频 / 音频任务点不播放”。设置里不再有“视频 / 音频”“同时看多个视频”开关（`schema.json`、`config_template.ini`、`feedback.rs`），章节检测（`workid`）总是自动完成，课件 / 作业 / 直播仍由各自的开关决定。新增端到端测试 `video_and_audio_are_always_skipped_quizzes_still_done`；原来依赖播放视频的测试（`scenario_video.rs`、并行播放视频、暂停计时、e2e 播放断言等）随能力一起去掉，`scenario_chapters` / `e2e_mock` / Android `run_mock` 改为断言跳过视频。
 - 修复（自动完成 / 本分支）：此前关闭“视频 / 音频”后仍会看视频，或本分支改动被覆盖。原因：本分支原来仍是 1.1.1，原项目 Kerxs/Lumi 的 `hotfix-channel` 里有一个给 1.1.1 的热更新核心（日志里“任务核心：Version 1.1.1-Hotfix 0.0.1”），应用启动时自动下载它，下次开始任务就改用它（不含本分支改动）。修复：版本号改为 **1.1.2**（桌面 `rust/Cargo.toml`、`Cargo.lock`；Android `versionName` 1.1.2 / `versionCode` 110102），旧热更新因版本不匹配不再生效；热更新 / 规则包 / 更新检查 / 反馈链接的仓库地址从 `Kerxs/Lumi` 改成本分支 `xujiang843/lumi-win-android`（热更新与规则包渠道指向本仓库，本仓库没有 `hotfix-channel` 发布，原项目以后的热更新也覆盖不了本分支）；`hot_update` 默认关闭（`config_template.ini`、`schema.json`）；旧版本下载的热更新缓存（`%APPDATA%\Lumi\hotpatch.1.1`）需删除（已删）。
 
