@@ -5,8 +5,9 @@
 //! failed the same way on a chapter test, which is left to the user. Network outages do not use a
 //! try. Captchas that cannot be passed cool down, log in again and restart the chapter (3 per
 //! run). Chapters 超星 has not opened yet wait until the earlier ones of their course are done.
-//! 本分支不看视频：视频 / 音频任务点在 `process_chapter` 里直接丢弃（`keep_job`），不播放、
-//! 不计失败、不提醒手动完成。直播按 `auto_live` 决定，一次一个（MEDIA_LOCK）。
+//! 本分支只做章节检测（题目）：`process_chapter` 里只保留 `workid` 任务点（`keep_job`），
+//! 视频 / 音频 / 课件 / 直播 / 阅读等一律静默丢弃（不播放、不上报、不提醒手动完成）。
+//! 章节可以用 `common.chapter_filter`（`chapter_allowed`）限定只做哪些课程 / 章节。
 
 use crate::chaoxing::{Chaoxing, StudyResult};
 use crate::decode::Obj;
@@ -42,6 +43,8 @@ pub const LIVE_CONFIRM_WAITS: [f64; 3] = [0.0, 5.0, 10.0];
 /// Settings of a run that decide what is automated ([common]).
 #[derive(Debug, Clone)]
 pub struct RunSettings {
+    /// 设置了 `common.chapter_filter`：已完成的章节也做里面的章节检测（包括没有 `job` 的）
+    pub filtered: bool,
     pub auto_documents: bool,
     pub auto_live: bool,
     pub jobs: usize,
@@ -54,8 +57,9 @@ pub struct RunSettings {
 impl Default for RunSettings {
     fn default() -> Self {
         RunSettings {
-            auto_documents: true,
-            auto_live: true,
+            filtered: false,
+            auto_documents: false,
+            auto_live: false,
             jobs: 4,
             notopen_action: "retry".into(),
             retry_interval: 5.0,
@@ -77,10 +81,36 @@ pub fn automated(job: &Obj, s: &RunSettings) -> bool {
     }
 }
 
-/// Task points that stay in the chapter's work list. Video / audio points are always dropped
-/// silently: not watched, not counted as failed, no manual reminder.
+/// Task points that stay in the chapter's work list: only 章节检测 (`workid`). Everything else
+/// (video / audio / document / live / read / questionnaire …) is dropped silently: not done,
+/// not counted as failed, no manual reminder.
 fn keep_job(job: &Obj) -> bool {
-    get_str(job, "type") != "video"
+    get_str(job, "type") == "workid"
+}
+
+/// Whether a chapter is worked on: `filter` is `common.chapter_filter`, rules of
+/// `course keyword:chapter keyword` separated by `;` / `；` (either side empty or `*` = any).
+/// Empty / no valid rule = every chapter.
+pub fn chapter_allowed(course: &Obj, point: &Obj, filter: &str) -> bool {
+    let rules: Vec<(String, String)> = filter
+        .split([';', '；'])
+        .filter_map(|rule| {
+            let (course_kw, chapter_kw) = rule.split_once(':').or_else(|| rule.split_once('：'))?;
+            let (c, p) = (course_kw.trim(), chapter_kw.trim());
+            if c.is_empty() && p.is_empty() {
+                None
+            } else {
+                Some((c.to_string(), p.to_string()))
+            }
+        })
+        .collect();
+    if rules.is_empty() {
+        return true;
+    }
+    let ct = get_str(course, "title");
+    let pt = get_str(point, "title");
+    let hit = |kw: &str, text: &str| kw.is_empty() || kw == "*" || text.contains(kw);
+    rules.iter().any(|(c, p)| hit(c, &ct) && hit(p, &pt))
 }
 
 fn is_media(job: &Obj) -> bool {
@@ -295,7 +325,7 @@ pub fn process_chapter(cx: &Chaoxing, s: &RunSettings, course: &Obj, point: &mut
     let before = jobs.len();
     jobs.retain(keep_job);
     if jobs.len() < before {
-        info!("跳过视频：章节 {} 的 {} 个视频 / 音频任务点不播放", title, before - jobs.len());
+        info!("只做章节检测：章节 {} 跳过 {} 个其他任务点", title, before - jobs.len());
     }
     if get_bool(point, "has_finished") {
         // "finished" in the chapter list does not mean its homework was handed in (upstream
@@ -304,7 +334,8 @@ pub fn process_chapter(cx: &Chaoxing, s: &RunSettings, course: &Obj, point: &mut
         // every one in every finished chapter took minutes, drew 403s from 超星 and reminded users
         // of work already done (Kerxs/Lumi#1 log), so they are left alone here. Videos and other
         // points left in a finished chapter are optional, so they are not watched or reported.
-        jobs.retain(|j| get_str(j, "type") == "workid" && !get_bool(j, "_no_job"));
+        // 指定了 chapter_filter 时，已完成的章节（例如“小结与测试”）里的章节检测也照做
+        jobs.retain(|j| get_str(j, "type") == "workid" && (s.filtered || !get_bool(j, "_no_job")));
         if jobs.is_empty() {
             info!("章节：{} 已完成所有任务点", title);
             return Ok(ChapterResult::Success);
@@ -1147,20 +1178,33 @@ mod tests {
     fn what_runs_automatically() {
         let job = |t: &str| manual::obj(json!({"type": t}));
         let mut s = RunSettings::default();
-        for t in ["workid", "document", "live"] {
-            assert!(automated(&job(t), &s), "{t}");
+        assert!(!s.auto_documents && !s.auto_live, "默认都关");
+        for t in ["read", "vote", "discuss", "", "video", "document", "live", "other"] {
+            assert!(!keep_job(&job(t)), "{t} 不是章节检测，一律跳过");
         }
-        assert!(!automated(&job("video"), &s), "视频永远不自动");
-        for t in ["read", "vote", "discuss", ""] {
-            assert!(!automated(&job(t), &s), "{t}");
-        }
-        s.auto_live = false;
-        s.auto_documents = false;
-        assert!(!automated(&job("live"), &s) && !automated(&job("document"), &s));
-        // 本分支不看视频：video 永远不自动、永远从任务列表里丢弃；章节检测永远保留
-        assert!(!automated(&job("video"), &s));
-        assert!(!keep_job(&job("video")));
-        assert!(keep_job(&job("workid")), "章节检测照常做");
+        assert!(keep_job(&job("workid")), "只保留章节检测");
         assert!(automated(&job("workid"), &s));
+        assert!(!automated(&job("video"), &s), "视频永远不自动");
+        s.auto_live = true;
+        s.auto_documents = true;
+        assert!(automated(&job("live"), &s) && automated(&job("document"), &s));
+    }
+
+    #[test]
+    fn chapter_filter_rules() {
+        let course = |t: &str| manual::obj(json!({"title": t}));
+        let point = |t: &str| manual::obj(json!({"title": t}));
+        let (c1, c2) = (course("复变函数"), course("概率论与数理统计"));
+        let (p1, p2) = (point("1.6 小结测试与答疑辅导"), point("2.7 第二章章节测试1"));
+        assert!(chapter_allowed(&c1, &p1, ""), "空 = 全部章节");
+        let f = "概率论与数理统计:章节测试;复变函数:小结";
+        assert!(chapter_allowed(&c1, &p1, f));
+        assert!(!chapter_allowed(&c1, &p2, f));
+        assert!(chapter_allowed(&c2, &p2, f));
+        assert!(!chapter_allowed(&c2, &p1, f));
+        assert!(chapter_allowed(&c1, &p1, "复变函数：小结"), "全角冒号也行");
+        assert!(chapter_allowed(&c1, &p1, "*:小结"));
+        assert!(!chapter_allowed(&c1, &p2, "复变函数:不存在的章节"));
+        assert!(chapter_allowed(&c1, &p2, ";;"), "没有有效规则 = 全部章节");
     }
 }

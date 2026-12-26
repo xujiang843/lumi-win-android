@@ -64,9 +64,9 @@ fn a_phone_run_events_course_choice_and_exit_code() {
         events.iter().any(|e| e["type"] == "activity" && e["kind"] == "course"),
         "activity events"
     );
-    // 视频 / 音频永远跳过：没有视频预览事件，日志写明跳过视频
+    // 只做章节检测：没有视频预览事件，其他任务点静默跳过
     assert!(!events.iter().any(|e| e["type"] == "videopreview"), "{events:?}");
-    assert!(logs.iter().any(|l| l.contains("跳过视频")), "{logs:?}");
+    assert!(logs.iter().any(|l| l.contains("只做章节检测")), "{logs:?}");
     // stored encrypted with the phone's data key; the log names the run without the account
     assert!(std::fs::read_to_string(data.join("cookies.txt")).unwrap().starts_with("enc:v1:"));
 }

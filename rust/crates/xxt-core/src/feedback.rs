@@ -146,11 +146,8 @@ fn settings_lines(values: &Values) -> Vec<String> {
         yn(on(values, "common.work_redo_enabled"))
     ));
     v.push(format!(
-        "自动完成：课件 {}、作业 {}（自动提交 {}）、直播 {}（视频和音频不播放）",
-        yn(on(values, "common.auto_documents")),
-        yn(on(values, "common.auto_homework")),
-        yn(on(values, "common.homework_submit")),
-        yn(on(values, "common.auto_live"))
+        "只做章节检测（题目）；章节筛选：{}",
+        get(values, "common.chapter_filter")
     ));
     v.push(format!("自动热更新：{}", yn(on(values, "common.hot_update"))));
     v

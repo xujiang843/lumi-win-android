@@ -1,5 +1,6 @@
-//! Media scenarios against the mock: video / audio task points are always skipped (never played,
-//! never reported, no manual reminder), other task points the program cannot do become reminders.
+//! Chapter scenarios against the mock: only 章节检测 (workid) task points are done; video / audio /
+//! documents / live and other task points are skipped silently (no reminder). `chapter_filter`
+//! limits which chapters are worked on.
 
 mod common;
 
@@ -7,10 +8,9 @@ use common::mock::{self, HTML, JSON};
 use common::scene::{self, SERIAL};
 use serde_json::json;
 
-/// A questionnaire and a discussion: not done by the program; reported as "checking", then still
-/// listed after the chapter is read again, so they become reminders listed at the end.
+/// A questionnaire and a discussion (not `workid`): skipped silently — not done, no reminder.
 #[test]
-fn tasks_the_program_cannot_do_become_reminders() {
+fn other_task_points_are_skipped_silently() {
     let _g = SERIAL.lock();
     let (_m, out) = scene::run(json!({"manual.relogin_every": 0}), "", "", |_, r| {
         if scene::cards_of(r) == Some(("11", "0")) {
@@ -24,13 +24,9 @@ fn tasks_the_program_cannot_do_become_reminders() {
     });
     let log = out.log_text();
     assert_eq!(out.code, 0, "{log}");
-    let manual = out.manual();
-    for name in ["课后问卷", "讨论一下"] {
-        let mine: Vec<_> = manual.iter().filter(|(n, ..)| n == name).collect();
-        assert!(mine.first().is_some_and(|m| m.2), "checking first: {manual:?}");
-        assert!(mine.iter().any(|m| !m.1 && !m.2), "then a reminder: {manual:?}");
-    }
-    assert!(out.has("自动任务已处理完；"), "{log}");
+    assert!(out.has("只做章节检测：章节 1.1 视频 跳过 2 个其他任务点"), "{log}");
+    assert!(!log.contains("课后问卷") && !log.contains("讨论一下"), "{log}");
+    assert!(out.manual().is_empty(), "{:?}", out.manual());
 }
 
 /// 视频 / 音频永远不看：章节里的视频任务点直接跳过，不播放、不上报、不算失败、不提醒手动完成；
@@ -104,8 +100,8 @@ fn video_and_audio_are_always_skipped_quizzes_still_done() {
     });
     let log = out.log_text();
     assert_eq!(out.code, 0, "{log}");
-    assert!(out.has("本分支不看视频"), "{log}");
-    assert!(out.has("跳过视频：章节 1.1 视频与检测 的 1 个视频 / 音频任务点不播放"), "{log}");
+    assert!(out.has("本分支只做章节检测"), "{log}");
+    assert!(out.has("只做章节检测：章节 1.1 视频与检测 跳过 1 个其他任务点"), "{log}");
     assert!(m.to("/ananas/status/o1").is_empty(), "video never started:\n{log}");
     assert!(m.to("/multimedia/log/").is_empty(), "{log}");
     assert!(
@@ -115,4 +111,27 @@ fn video_and_audio_are_always_skipped_quizzes_still_done() {
     );
     assert_eq!(m.to("/work/addStudentWorkNew").len(), 1, "{log}");
     assert!(out.has("章节检测全部正确（成绩 100 分），通过！"), "{log}");
+}
+
+/// `common.chapter_filter`：只处理匹配的章节（其余章节连任务卡片都不读），并只做其中 `workid`。
+#[test]
+fn chapter_filter_limits_the_chapters_worked_on() {
+    let _g = SERIAL.lock();
+    let (m, out) = scene::run(json!({}), "chapter_filter = 测试课程:复数", "", |_, r| {
+        if r.path.ends_with("/studentcourse") {
+            return Some((
+                200,
+                HTML,
+                mock::chapter_list(&[("11", "1.1 复数", "todo"), ("13", "2.2 其他章节", "todo")]),
+            ));
+        }
+        None
+    });
+    let log = out.log_text();
+    assert_eq!(out.code, 0, "{log}");
+    assert!(out.has("只处理这些章节（课程:章节关键字）：测试课程:复数"), "{log}");
+    let cards = m.to("/knowledge/cards");
+    assert!(!cards.is_empty(), "{log}");
+    assert!(cards.iter().all(|r| r.q("knowledgeid") == "11"), "13 must never be opened: {log}");
+    assert!(out.manual().is_empty(), "{:?}", out.manual());
 }

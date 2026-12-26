@@ -39,6 +39,8 @@ pub struct Common {
     pub course_list: Vec<String>,
     pub speed: f64,
     pub settings: RunSettings,
+    /// `common.chapter_filter`: only these chapters are worked on (empty = all)
+    pub chapter_filter: String,
     pub work_max_retries: u32,
     pub work_redo_enabled: bool,
     pub telemetry: bool,
@@ -68,6 +70,7 @@ impl Common {
                 "retry".into()
             }
         };
+        let chapter_filter = g("chapter_filter", "").trim().to_string();
         Common {
             username: g("username", "").trim().to_string(),
             password: g("password", "").trim().to_string(),
@@ -75,19 +78,21 @@ impl Common {
             course_list,
             speed: g("speed", "1").trim().parse().unwrap_or(1.0),
             settings: RunSettings {
-                auto_documents: b("auto_documents", true),
-                auto_live: b("auto_live", true),
+                filtered: !chapter_filter.is_empty(),
+                auto_documents: b("auto_documents", false),
+                auto_live: b("auto_live", false),
                 jobs: g("jobs", "4").trim().parse::<usize>().unwrap_or(4).max(1),
                 notopen_action: notopen,
                 retry_interval: g("retry_interval", "5").trim().parse().unwrap_or(5.0),
                 use_cookies: b("use_cookies", false),
             },
+            chapter_filter,
             work_max_retries: g("work_max_retries", "3").trim().parse().unwrap_or(3),
             work_redo_enabled: b("work_redo_enabled", true),
             telemetry: b("telemetry", true),
-            auto_homework: b("auto_homework", true),
+            auto_homework: b("auto_homework", false),
             homework_submit: b("homework_submit", true),
-            watch_activities: b("watch_activities", true),
+            watch_activities: b("watch_activities", false),
             add_learning_count: b("add_learning_count", false),
             target_count: g("target_count", "100").trim().parse().unwrap_or(100),
         }
@@ -220,7 +225,7 @@ fn build_chaoxing(common: &Common, ini: &Ini) -> std::result::Result<Chaoxing, O
     ))
 }
 
-fn chapter_tasks(cx: &Chaoxing, courses: &[Obj]) -> Result<Vec<ChapterTask>> {
+fn chapter_tasks(cx: &Chaoxing, courses: &[Obj], filter: &str) -> Result<Vec<ChapterTask>> {
     let mut tasks = Vec::new();
     for c in courses {
         let title = get_str(c, "title");
@@ -229,6 +234,9 @@ fn chapter_tasks(cx: &Chaoxing, courses: &[Obj]) -> Result<Vec<ChapterTask>> {
             cx.get_course_point(&get_str(c, "courseId"), &get_str(c, "clazzId"), &get_str(c, "cpi"))
         })?;
         for (i, p) in points.points.into_iter().enumerate() {
+            if !scheduler::chapter_allowed(c, &p, filter) {
+                continue;
+            }
             tasks.push(ChapterTask::new(i, p, c.clone()));
         }
     }
@@ -247,7 +255,10 @@ fn run_inner(ini: &Ini, notifier: &mut Option<Notifier>) -> std::result::Result<
     if let Some(line) = crate::rules::describe() {
         info!("{}", line);
     }
-    info!("本分支不看视频：视频和音频任务点直接跳过，只完成章节检测等已开启的任务");
+    info!("本分支只做章节检测（题目）：视频、课件、直播、阅读等任务点一律跳过");
+    if !common.chapter_filter.is_empty() {
+        info!("只处理这些章节（课程:章节关键字）：{}", common.chapter_filter);
+    }
 
     if !common.use_cookies && (common.username.is_empty() || common.password.is_empty()) {
         return Err(RunEnd::Login("还没有填写账号和密码".into()));
@@ -272,12 +283,13 @@ fn run_inner(ini: &Ini, notifier: &mut Option<Notifier>) -> std::result::Result<
     let courses = filter_courses(&all, &common.course_list).map_err(RunEnd::Stopped)?;
     info!("课程列表过滤完毕, 当前课程任务数量: {}", courses.len());
 
-    let tasks = chapter_tasks(&cx, &courses).map_err(RunEnd::from)?;
+    let tasks = chapter_tasks(&cx, &courses, &common.chapter_filter).map_err(RunEnd::from)?;
     JobProcessor::new(cx.clone(), tasks, common.settings.clone())
         .run()
         .map_err(RunEnd::from)?;
 
-    let (leftover, _) = scheduler::unfinished_chapters(&cx, &courses);
+    let (mut leftover, _) = scheduler::unfinished_chapters(&cx, &courses);
+    leftover.retain(|t| scheduler::chapter_allowed(&t.course, &t.point, &common.chapter_filter));
     if !leftover.is_empty() {
         info!("补漏：还有 {} 个章节没有显示完成，再处理一遍", leftover.len());
         let mut s = common.settings.clone();
@@ -485,13 +497,13 @@ note = left alone
             (3, "continue", 8.0)
         );
         assert!(!c.settings.auto_documents && !c.homework_submit && !c.telemetry);
-        assert!(c.settings.auto_live, "not in the file: default on");
+        assert!(!c.settings.auto_live, "not in the file: default off");
         let v = crate::schema::read_values(&ini);
         assert_eq!(v["tiku.provider"], "AI");
         assert_eq!(v["tiku.model"], "deepseek-chat");
         assert_eq!(v["tiku.cover_rate"], "0.8");
         assert_eq!(v["notification.url"], "https://api.day.app/abc");
-        assert_eq!(v["common.auto_live"], "true");
+        assert_eq!(v["common.auto_live"], "false");
         assert_eq!(v["tiku.ai_batch"], "5");
         assert_eq!(v["tiku.image_mode"], "auto");
         // a bad notopen_action / jobs falls back instead of breaking the run
@@ -605,7 +617,7 @@ password = 123
         assert_eq!(c.settings.jobs, 1);
         assert_eq!(c.settings.notopen_action, "retry");
         assert_eq!(c.course_list, vec!["1", "2"]);
-        assert!(c.auto_homework && c.settings.auto_documents);
+        assert!(!c.auto_homework && !c.settings.auto_documents && !c.settings.auto_live);
         assert_eq!(c.settings.retry_interval, 5.0);
     }
 }

@@ -89,7 +89,7 @@ fn other_chapter_still_done_before_the_stop() {
     });
     let log = out.log_text();
     assert_eq!(out.code, 2, "{log}");
-    assert!(out.has("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放"), "{log}");
+    assert!(out.has("只做章节检测：章节 1.1 视频 跳过 1 个其他任务点"), "{log}");
     assert!(out.has("章节“测试课程 - 1.3 坏”重试 2 次失败"), "{log}");
 }
 
@@ -143,7 +143,7 @@ fn locked_chapters_wait_and_open_in_order() {
     assert_eq!(out.code, 0, "{log}");
     assert!(out.has("1 个章节等前面的完成后才开放"), "{log}");
     assert!(
-        out.at("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放") < out.at("章节没有需要完成的任务点（只有文字等内容）: 1.2 下一节"),
+        out.at("只做章节检测：章节 1.1 视频 跳过 1 个其他任务点") < out.at("章节没有需要完成的任务点（只有文字等内容）: 1.2 下一节"),
         "{log}"
     );
 

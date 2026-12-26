@@ -47,8 +47,8 @@ fn whole_run_against_mock() {
         .collect();
     let all = logs.join("\n");
     assert_eq!(code, 0, "exit code; log:\n{all}");
-    assert!(all.contains("本分支不看视频"), "{all}");
-    assert!(all.contains("跳过视频：章节 1.1 视频 的 1 个视频 / 音频任务点不播放"), "{all}");
+    assert!(all.contains("本分支只做章节检测"), "{all}");
+    assert!(all.contains("只做章节检测：章节 1.1 视频 跳过 1 个其他任务点"), "{all}");
     assert!(!all.contains("任务完成: 第一课.mp4"), "{all}");
     // video not watched: the only finished chapter is 1.2 (already done in the mock)
     assert!(all.contains("完成情况：测试课程 1/2 章（共 50%）"), "{all}");

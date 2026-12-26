@@ -1,6 +1,6 @@
-//! Homework and live scenarios against the mock: the homework list, answer and
-//! submit / save, a failed homework goes to the user; a live stream watched minute by minute and
-//! confirmed on its card; refused reports go to the user.
+//! Homework scenarios against the mock: the homework list, answer and submit / save, a failed
+//! homework goes to the user, open class activities are announced. (本分支只做章节检测；直播任务点
+//! 在章节里被静默跳过，不再有直播场景测试。)
 
 mod common;
 
@@ -186,75 +186,4 @@ fn open_class_activities_are_announced() {
     let names: Vec<&str> = manual.iter().map(|(n, ..)| n.as_str()).collect();
     assert_eq!(names, ["随堂小测（剩 5 分钟）"], "{}", out.log_text());
     assert!(!manual[0].2, "urgent: not checking");
-}
-
-fn live_card(passed: bool) -> serde_json::Value {
-    json!({"type": "live", "jobid": "live-1", "isPassed": passed, "job": true,
-           "property": {"title": "第一场直播", "_jobid": "j9", "liveId": "L1", "streamName": "s1", "vdoid": "v1"}})
-}
-
-fn live_chapter(save: &'static str, minutes: i64) -> impl Fn(&Mock, &Req) -> Option<(u16, &'static str, String)> + Send + Sync + 'static {
-    move |m, r| {
-        if scene::cards_of(r) == Some(("11", "0")) {
-            // shown passed once every minute was reported
-            let passed = m.to("/saveTimePc").len() as i64 >= minutes && save == "@success";
-            return Some((200, HTML, mock::card_page("11", json!([live_card(passed)]))));
-        }
-        if r.path.ends_with("/ananas/live/liveinfo") {
-            assert_eq!(r.q("liveid"), "L1");
-            assert_eq!(r.q("jobid"), "j9");
-            return Some((200, JSON, json!({"temp": {"data": {"duration": minutes * 60 - 30}}}).to_string()));
-        }
-        if r.path.ends_with("/saveTimePc") {
-            return Some((200, HTML, save.to_string()));
-        }
-        None
-    }
-}
-
-/// Watched minute by minute (one report per minute), then 超星 shows the card passed.
-#[test]
-fn live_watched_and_confirmed_on_its_card() {
-    let _g = SERIAL.lock();
-    let (m, out) = scene::run(json!({"live.report_every": 0}), "", "", live_chapter("@success", 2));
-    let log = out.log_text();
-    assert_eq!(out.code, 0, "{log}");
-    assert!(out.has("任务完成: 第一场直播"), "{log}");
-    let saves = m.to("/saveTimePc");
-    assert_eq!(saves.len(), 2, "{log}");
-    assert_eq!(saves[0].q("streamName"), "s1");
-    assert_eq!(saves[0].q("vdoid"), "v1");
-    assert_eq!(saves[0].q("userId"), "42");
-    assert!(out.manual().is_empty(), "{:?}", out.manual());
-}
-
-/// Every report refused: stops after three, and the live stream goes to the user (after the
-/// confirmation pass finds it still there); the run is not stopped.
-#[test]
-fn refused_live_reports_go_to_the_user() {
-    let _g = SERIAL.lock();
-    let (m, out) = scene::run(
-        json!({"live.report_every": 0, "manual.relogin_every": 0}),
-        "",
-        "",
-        live_chapter("error", 5),
-    );
-    let log = out.log_text();
-    assert_eq!(out.code, 0, "{log}");
-    assert!(out.has("直播「第一场直播」的观看时长连续 3 次没有提交成功，停止观看"), "{log}");
-    assert!(out.has("任务未完成: 第一场直播"), "{log}");
-    assert!(m.to("/saveTimePc").len() >= 3);
-    let manual = out.manual();
-    assert!(manual.iter().any(|(n, r, c)| n == "第一场直播" && !r && !c), "{manual:?}");
-}
-
-/// auto_live off: never watched, straight to the reminders.
-#[test]
-fn live_not_watched_when_auto_live_is_off() {
-    let _g = SERIAL.lock();
-    let (m, out) = scene::run(json!({}), "auto_live = false", "", live_chapter("@success", 2));
-    assert_eq!(out.code, 0);
-    assert!(m.to("/saveTimePc").is_empty());
-    assert!(m.to("/ananas/live/liveinfo").is_empty());
-    assert!(out.manual().iter().any(|(n, ..)| n == "第一场直播"), "{}", out.log_text());
 }
