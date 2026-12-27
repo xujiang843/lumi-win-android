@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::mock::{self, Mock, Req, HTML, JSON};
+use common::mock::{Mock, Req, HTML, JSON};
 use common::scene::{self, SERIAL};
 use serde_json::json;
 

@@ -119,6 +119,8 @@ pwsh rust\check.ps1
 
 - 安卓版：见 [android/README.md](android/README.md)。
 - 开发说明：[CLAUDE.md](CLAUDE.md)；开发用的 Python 工具（验证码模型、图标、规则包）：[requirements-dev.txt](requirements-dev.txt)。
+- 油猴脚本（在浏览器里做指定章节测验，含识图/攻击复核/自动重做）：[`userscript/`](userscript/)，使用说明见 [userscript/README.md](userscript/README.md)。
+- 项目现状与下学期待办（含“把油猴脚本注入 Lumi WebView”的方案 3）：[TODO.md](TODO.md)。
 
 ## 致谢
 
